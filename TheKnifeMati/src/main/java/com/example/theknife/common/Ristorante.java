@@ -47,7 +47,7 @@ public class Ristorante implements Serializable {
     /**
      * La località in cui si trova il ristorante.
      */
-    private String localita;
+    //private String localita;
 
     /**
      * Il prezzo medio espresso come stringa.
@@ -77,7 +77,7 @@ public class Ristorante implements Serializable {
     /**
      * L'URL associato al ristorante.
      */
-    private String url;
+    private String urlMichelin;
 
     /**
      * Il sito web del ristorante.
@@ -90,9 +90,14 @@ public class Ristorante implements Serializable {
     private String premio;
 
     /**
-     * Il riconoscimento "stella verde" del ristorante.
+     * La valutazione numerica del ristorante.
      */
     private double stelle;
+
+    /**
+     * Indica se il ristorante possiede la Stella Verde Michelin.
+     */
+    private boolean stellaVerde;
 
     /**
      * I servizi offerti dal ristorante.
@@ -142,6 +147,7 @@ public class Ristorante implements Serializable {
      * @param premio premio Michelin assegnato
      * @param cucina tipologia di cucina
      * @param stelle valore della Stella Verde Michelin
+     * @param stellaVerde indica se il ristorante possiede la Stella Verde Michelin
      * @param prezzo fascia di prezzo
      * @param prenotazione indica se il ristorante accetta prenotazioni
      * @param consegna indica se il ristorante effettua consegne
@@ -150,11 +156,12 @@ public class Ristorante implements Serializable {
      */
      
     public Ristorante(String numeroTelefono, String nome, String indirizzo, String stato, String citta, String servizi, 
-                      String sitoWeb, String premio, String cucina,double stelle, String prezzo, 
+                      String sitoWeb, String sitoMichelin, String premio, String cucina,double stelle, boolean stellaVerde, String prezzo, 
                       boolean prenotazione,boolean consegna, String descrizione, String proprietario) {
         this.nome = nome;
         this.indirizzo = indirizzo;
         //this.localita = citta;
+        this.urlMichelin = sitoMichelin;
         this.citta = citta;
         this.prezzo = prezzo;
         this.cucina = cucina;
@@ -165,6 +172,7 @@ public class Ristorante implements Serializable {
         this.sitoWeb = sitoWeb;
         this.premio = premio;
         this.stelle = stelle;
+        this.stellaVerde = stellaVerde;
         this.servizi = servizi;
         this.descrizione = descrizione;
         this.proprietario = proprietario;
@@ -193,8 +201,24 @@ public class Ristorante implements Serializable {
      *
      * @return la località del ristorante.
      */
-    public String getLocalita() {
+    /*public String getLocalita() {
         return localita;
+    }*/
+
+    public boolean getPrenotabile(){
+        return this.prenotazione;
+    }
+
+    public void setPrenotabile(boolean prenotazione){
+        this.prenotazione = prenotazione;
+    }
+
+    public boolean getConsegnabile(){
+        return this.consegna;
+    }
+
+    public void setConsegnabile(boolean consegna){
+        this.consegna = consegna;
     }
 
     /**
@@ -247,8 +271,16 @@ public class Ristorante implements Serializable {
      *
      * @return l'URL del ristorante.
      */
-    public String getUrl() {
-        return url;
+    public String getUrlMichelin() {
+        return urlMichelin;
+    }
+    /**
+     * Imposta l'URL della pagina del ristorante nella Guida Michelin.
+     *
+     * @param url l'URL della pagina Michelin.
+     */
+    public void setUrlMichelin(String url) {
+        this.urlMichelin = urlMichelin;
     }
 
     /**
@@ -270,12 +302,23 @@ public class Ristorante implements Serializable {
     }
 
     /**
-     * Restituisce lo status "stella verde" del ristorante.
+     * Restituisce se il ristorante possiede la Stella Verde Michelin.
      *
-     * @return lo status "stella verde".
+     * @return {@code true} se il ristorante possiede la Stella Verde,
+     *         {@code false} altrimenti.
      */
-    public double getStellaVerde() {
-        return stelle;
+    public boolean getStellaVerde() {
+        return stellaVerde;
+    }
+
+    /**
+     * Imposta la presenza o meno della Stella Verde Michelin.
+     *
+     * @param stellaVerde {@code true} se il ristorante possiede la Stella Verde,
+     *                    {@code false} altrimenti.
+     */
+    public void setStellaVerde(boolean stellaVerde) {
+        this.stellaVerde = stellaVerde;
     }
 
      /**
@@ -357,13 +400,13 @@ public class Ristorante implements Serializable {
         return "Ristorante{" +
                 "nome='" + nome + '\'' +
                 ", indirizzo='" + indirizzo + '\'' +
-                ", localita='" + localita + '\'' +
+                //", localita='" + localita + '\'' +
                 ", prezzo='" + prezzo + '\'' +
                 ", cucina='" + cucina + '\'' +
                 //", longitudine=" + longitudine + 
                 //", latitudine=" + latitudine + 
                 ", numeroTelefono='" + numeroTelefono + '\'' +
-                ", url='" + url + '\'' +
+                ", url='" + urlMichelin + '\'' +
                 ", sitoWeb='" + sitoWeb + '\'' +
                 ", premio='" + premio + '\'' +
                 ", stellaVerde='" + stelle + '\'' +

@@ -45,20 +45,20 @@ import javafx.scene.layout.VBox;
  * di un ristorante selezionato, incluse:
  * </p>
  * <ul>
- *   <li>informazioni generali (nome, indirizzo, città, cucina, contatti)</li>
- *   <li>sito web e posizione su Google Maps</li>
- *   <li>servizi e descrizione</li>
- *   <li>premi e riconoscimenti (es. Michelin, Stella Verde)</li>
- *   <li>recensioni recenti</li>
+ * <li>informazioni generali (nome, indirizzo, città, cucina, contatti)</li>
+ * <li>sito web e posizione su Google Maps</li>
+ * <li>servizi e descrizione</li>
+ * <li>premi e riconoscimenti (es. Michelin, Stella Verde)</li>
+ * <li>recensioni recenti</li>
  * </ul>
  * <p>
  * Permette inoltre di:
  * </p>
  * <ul>
- *   <li>aggiungere o rimuovere il ristorante dai preferiti</li>
- *   <li>aprire il sito web o la posizione su Maps</li>
- *   <li>visualizzare la schermata completa delle recensioni</li>
- *   <li>copiarsi il numero di telefono</li>
+ * <li>aggiungere o rimuovere il ristorante dai preferiti</li>
+ * <li>aprire il sito web o la posizione su Maps</li>
+ * <li>visualizzare la schermata completa delle recensioni</li>
+ * <li>copiarsi il numero di telefono</li>
  * </ul>
  * <p>
  * Il controller utilizza {@link DBService} per comunicare con il server remoto
@@ -75,66 +75,119 @@ import javafx.scene.layout.VBox;
 public class RistoranteDetailController implements Initializable {
 
     /** Etichetta per visualizzare il nome del ristorante. */
-    @FXML private Label nomeLabel;
+    @FXML
+    private Label nomeLabel;
     /** Etichetta per visualizzare l'indirizzo completo del ristorante. */
-    @FXML private Label indirizzoLabel;
+    @FXML
+    private Label indirizzoLabel;
     /** Etichetta per visualizzare la località del ristorante. */
-    @FXML private Label cittaLabel;
+    @FXML
+    private Label cittaLabel;
     /** Etichetta per visualizzare la fascia di prezzo del ristorante. */
-    @FXML private Label prezzoLabel;
+    @FXML
+    private Label prezzoLabel;
     /** Etichetta per visualizzare il tipo di cucina offerta dal ristorante. */
-    @FXML private Label cucinaLabel;
+    @FXML
+    private Label cucinaLabel;
     /** Etichetta per visualizzare il numero di telefono del ristorante. */
-    @FXML private Label telefonoLabel;
+    @FXML
+    private Label telefonoLabel;
     /** Hyperlink per navigare al sito web ufficiale del ristorante. */
-    @FXML private Hyperlink sitoWebLink;
+    @FXML
+    private Hyperlink sitoWebLink;
 
-    @FXML private Hyperlink sitoWebLink1;
+    @FXML
+    private Hyperlink sitoWebLink1;
     /** Pulsante per aprire la posizione del ristorante su Google Maps. */
-    @FXML private Button posizioneButton;
+    @FXML
+    private Button posizioneButton;
+    @FXML
+    private Button modificaRistoranteButton;
     /** Etichetta per visualizzare l'eventuale premio Michelin del ristorante. */
-    @FXML private Label premioLabel;
+    @FXML
+    private Label premioLabel;
     /** ImageView per visualizzare l'icona della stella verde Michelin. */
-    @FXML private ImageView stellaVerdeIcon;
+    @FXML
+    private ImageView stellaVerdeIcon;
     /** Etichetta per accompagnare l'icona della stella verde Michelin. */
-    @FXML private Label stellaVerdeLabel;
-    /** Area di testo per visualizzare un elenco dei servizi offerti dal ristorante. */
-    @FXML private TextArea serviziTextArea;
-    /** Area di testo per visualizzare una descrizione dettagliata del ristorante. */
-    @FXML private TextArea descrizioneTextArea;
-    /** Contenitore HBox per la fascia di prezzo. Utilizzato per la visibilità condizionale. */
-    @FXML private HBox prezzoContainer;
-    /** Contenitore HBox per il premio Michelin. Utilizzato per la visibilità condizionale. */
-    @FXML private HBox premioContainer;
-    /** Contenitore VBox per la stella verde. Utilizzato per la visibilità condizionale. */
-    @FXML private VBox stellaVerdeContainer;
-    /** Pulsante per aggiungere o rimuovere il ristorante dai preferiti dell'utente. */
-    @FXML private VBox premiContainer;
-    @FXML private Label stelleLabel;
-    @FXML private Button preferitoButton;
+    @FXML
+    private Label stellaVerdeLabel;
+    /**
+     * Area di testo per visualizzare un elenco dei servizi offerti dal ristorante.
+     */
+    @FXML
+    private TextArea serviziTextArea;
+    /**
+     * Area di testo per visualizzare una descrizione dettagliata del ristorante.
+     */
+    @FXML
+    private TextArea descrizioneTextArea;
+    /**
+     * Contenitore HBox per la fascia di prezzo. Utilizzato per la visibilità
+     * condizionale.
+     */
+    @FXML
+    private HBox prezzoContainer;
+    /**
+     * Contenitore HBox per il premio Michelin. Utilizzato per la visibilità
+     * condizionale.
+     */
+    @FXML
+    private HBox premioContainer;
+    /**
+     * Contenitore VBox per la stella verde. Utilizzato per la visibilità
+     * condizionale.
+     */
+    @FXML
+    private VBox stellaVerdeContainer;
+    /**
+     * Pulsante per aggiungere o rimuovere il ristorante dai preferiti dell'utente.
+     */
+    @FXML
+    private VBox premiContainer;
+    @FXML
+    private Label stelleLabel;
+    @FXML
+    private Button preferitoButton;
     /** ListView per visualizzare le recensioni più recenti del ristorante. */
-    @FXML private ListView<Recensione> recensioniRecentList;
+    @FXML
+    private ListView<Recensione> recensioniRecentList;
+
+    /** Contenitore delle stelle che rappresentano la media delle recensioni. */
+    @FXML
+    private HBox recensioniStarBox;
+
+    /** Etichetta che mostra il numero totale delle recensioni. */
+    @FXML
+    private Label totaleRecensioniDettagliLabel;
     /** Pulsante per navigare alla schermata completa di tutte le recensioni. */
-    @FXML private Button mostraRecensioniButton;
+    @FXML
+    private Button mostraRecensioniButton;
 
     /** L'oggetto Ristorante di cui vengono visualizzati i dettagli. */
     private Ristorante ristorante;
     /** Servizi host forniti dal framework JavaFX per l'apertura di link esterni. */
     private HostServices hostServices;
     /** Istanza singleton per la gestione delle operazioni sui preferiti. */
-    //private final GestionePreferiti gestionePreferiti = com.example.theknife.client.GestionePreferiti.getInstance();
+    // private final GestionePreferiti gestionePreferiti =
+    // com.example.theknife.client.GestionePreferiti.getInstance();
     /** Istanza singleton per la gestione delle operazioni sulle recensioni. */
-    //private final GestioneRecensioni gestioneRecensioni = GestioneRecensioni.getInstance();
+    // private final GestioneRecensioni gestioneRecensioni =
+    // GestioneRecensioni.getInstance();
     /** Callback opzionale per tornare al menu principale. */
     private Runnable returnToMenuCallback;
     /** Callback per tornare alla schermata precedente. */
     private Runnable tornaAlMenuPrincipaleCallback;
-    /** Il nodo radice della scena precedente da ripristinare per la navigazione all'indietro. */
+    /**
+     * Il nodo radice della scena precedente da ripristinare per la navigazione
+     * all'indietro.
+     */
     private Parent rootToRestore;
     private DBService server;
 
     /**
      * Imposta i servizi host per aprire link esterni.
+     * 
      * @param hostServices L'istanza di {@link HostServices} dell'applicazione.
      */
     public void setHostServices(HostServices hostServices) {
@@ -143,6 +196,7 @@ public class RistoranteDetailController implements Initializable {
 
     /**
      * Imposta la callback da eseguire per tornare al menu principale.
+     * 
      * @param cb La callback {@link Runnable} da eseguire.
      */
     public void setReturnToMenuCallback(Runnable cb) {
@@ -150,7 +204,9 @@ public class RistoranteDetailController implements Initializable {
     }
 
     /**
-     * Imposta il nodo radice della scena precedente per la navigazione all'indietro.
+     * Imposta il nodo radice della scena precedente per la navigazione
+     * all'indietro.
+     * 
      * @param root Il {@link Parent} da ripristinare.
      */
     public void setRootToRestore(Parent root) {
@@ -159,6 +215,7 @@ public class RistoranteDetailController implements Initializable {
 
     /**
      * Imposta la callback da eseguire per tornare al menu principale.
+     * 
      * @param callback La callback {@link Runnable} da eseguire.
      */
     public void setTornaAlMenuPrincipaleCallback(Runnable callback) {
@@ -166,10 +223,58 @@ public class RistoranteDetailController implements Initializable {
     }
 
     /**
+     * Apre il modulo di modifica del ristorante selezionato.
+     */
+    @FXML
+    private void handleModificaRistorante() {
+        if (ristorante == null) {
+            return;
+        }
+
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("ristorante-input.fxml"));
+            Parent root = loader.load();
+
+            RistoranteInputController controller = loader.getController();
+
+            controller.impostaRistoranteDaModificare(ristorante);
+
+            Scene currentScene = nomeLabel.getScene();
+            Parent detailRoot = currentScene.getRoot();
+
+            controller.setTornaAllaDashboardCallback(() -> {
+                currentScene.setRoot(detailRoot);
+                Platform.runLater(() -> {
+                    //setRistorante(ristorante);
+                    setRistoranteTelefono(ristorante);
+                    updateUI();
+                });
+            });
+
+            currentScene.setRoot(root);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void setRistoranteTelefono(Ristorante ristorante) {
+        if(ristorante == null) return;
+        try {
+            this.ristorante = server.getRistorante(ristorante.getNumeroTelefono());
+        } catch (RemoteException | SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
      * Metodo di inizializzazione del controller.
      * Viene chiamato automaticamente dopo che il file FXML è stato caricato.
-     * Configura i componenti dell'interfaccia, come le TextAreas, i pulsanti e la ListView delle recensioni.
-     * @param location L'URL di localizzazione della risorsa.
+     * Configura i componenti dell'interfaccia, come le TextAreas, i pulsanti e la
+     * ListView delle recensioni.
+     * 
+     * @param location  L'URL di localizzazione della risorsa.
      * @param resources Le risorse utilizzate per la localizzazione.
      */
     @Override
@@ -190,10 +295,11 @@ public class RistoranteDetailController implements Initializable {
         initializeDefaultValues();
 
         // Setup recensioni list cell factory
-        recensioniRecentList.setCellFactory(cell-> new ListCell<>() {
+        recensioniRecentList.setCellFactory(cell -> new ListCell<>() {
             /**
              * Aggiorna la cella con i dati di una recensione.
-             * @param item L'oggetto {@link Recensione} da visualizzare.
+             * 
+             * @param item  L'oggetto {@link Recensione} da visualizzare.
              * @param empty Flag che indica se la cella è vuota.
              */
             @Override
@@ -210,8 +316,10 @@ public class RistoranteDetailController implements Initializable {
                     Label stelleLabel = new Label("⭐".repeat(item.getStelle()));
                     Label dataLabel = new Label(item.getData());
                     dataLabel.getStyleClass().add("data-label");
+
                     Label utenteLabel = new Label("da " + item.getUsername());
                     utenteLabel.getStyleClass().add("utente-label");
+
                     headerBox.getChildren().addAll(stelleLabel, dataLabel, utenteLabel);
 
                     Label testoLabel = new Label(item.getTesto());
@@ -222,10 +330,13 @@ public class RistoranteDetailController implements Initializable {
                     if (!item.getRisposta().isEmpty()) {
                         VBox rispostaBox = new VBox(5);
                         rispostaBox.getStyleClass().add("risposta-box");
+
                         Label rispostaLabel = new Label("Risposta del ristoratore:");
                         rispostaLabel.getStyleClass().add("risposta-header");
+
                         Label rispostaTestoLabel = new Label(item.getRisposta());
                         rispostaTestoLabel.setWrapText(true);
+
                         rispostaBox.getChildren().addAll(rispostaLabel, rispostaTestoLabel);
                         container.getChildren().add(rispostaBox);
                     }
@@ -247,7 +358,8 @@ public class RistoranteDetailController implements Initializable {
     }
 
     /**
-     * Configura la visibilità del pulsante per i preferiti in base al ruolo dell'utente.
+     * Configura la visibilità del pulsante per i preferiti in base al ruolo
+     * dell'utente.
      * Il pulsante è visibile solo se l'utente è un cliente.
      */
     private void setupPreferitoButton() {
@@ -261,14 +373,22 @@ public class RistoranteDetailController implements Initializable {
      * per visualizzare un'indicazione di caricamento all'utente.
      */
     private void initializeDefaultValues() {
-        if (nomeLabel != null) nomeLabel.setText("Caricamento...");
-        if (indirizzoLabel != null) indirizzoLabel.setText("Caricamento...");
-        if (cittaLabel != null) cittaLabel.setText("Caricamento...");
-        if (cucinaLabel != null) cucinaLabel.setText("Caricamento...");
-        if (telefonoLabel != null) telefonoLabel.setText("Caricamento...");
-        if (prezzoLabel != null) prezzoLabel.setText("€");
-        if (serviziTextArea != null) serviziTextArea.setText("Caricamento servizi...");
-        if (descrizioneTextArea != null) descrizioneTextArea.setText("Caricamento descrizione...");
+        if (nomeLabel != null)
+            nomeLabel.setText("Caricamento...");
+        if (indirizzoLabel != null)
+            indirizzoLabel.setText("Caricamento...");
+        if (cittaLabel != null)
+            cittaLabel.setText("Caricamento...");
+        if (cucinaLabel != null)
+            cucinaLabel.setText("Caricamento...");
+        if (telefonoLabel != null)
+            telefonoLabel.setText("Caricamento...");
+        if (prezzoLabel != null)
+            prezzoLabel.setText("€");
+        if (serviziTextArea != null)
+            serviziTextArea.setText("Caricamento servizi...");
+        if (descrizioneTextArea != null)
+            descrizioneTextArea.setText("Caricamento descrizione...");
     }
 
     /**
@@ -288,12 +408,37 @@ public class RistoranteDetailController implements Initializable {
     }
 
     /**
-     * Imposta il ristorante da visualizzare e avvia l'aggiornamento dell'interfaccia.
+     * Imposta il ristorante da visualizzare e avvia l'aggiornamento
+     * dell'interfaccia.
      * Questo è il metodo principale utilizzato per passare i dati al controller.
+     * 
      * @param ristorante L'oggetto {@link Ristorante} da visualizzare.
      */
     public void setRistorante(Ristorante ristorante) {
         this.ristorante = ristorante;
+
+        // Mostra il pulsante di modifica solo al proprietario del ristorante.
+        boolean isProprietario = false;
+
+        if (SessioneUtente.isRistoratore() && ristorante != null) {
+            String currentUser = SessioneUtente.getUsernameUtente();
+
+            if (currentUser != null) {
+                try {
+                    ArrayList<String> numRistoranti = server.getNumeriTelefonoRisoranti(currentUser);
+
+                    isProprietario = numRistoranti.contains(
+                            ristorante.getNumeroTelefono());
+                } catch (RemoteException | SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
+        if (modificaRistoranteButton != null) {
+            modificaRistoranteButton.setVisible(isProprietario);
+            modificaRistoranteButton.setManaged(isProprietario);
+        }
 
         if (ristorante != null) {
             System.out.println("=== DEBUG RISTORANTE ===");
@@ -313,13 +458,12 @@ public class RistoranteDetailController implements Initializable {
 
         try {
             if (preferitoButton != null && SessioneUtente.getUsernameUtente() != null) {
-            boolean isPreferito = server.isPreferito(
-                    SessioneUtente.getUsernameUtente(),
-                    ristorante.getNumeroTelefono()
-            );
-            preferitoButton.setText(isPreferito ? "❤️ Rimuovi dai preferiti" : "🤍 Aggiungi ai preferiti");
-        }
-        } catch(SQLException | RemoteException e) {
+                boolean isPreferito = server.isPreferito(
+                        SessioneUtente.getUsernameUtente(),
+                        ristorante.getNumeroTelefono());
+                preferitoButton.setText(isPreferito ? "❤️ Rimuovi dai preferiti" : "🤍 Aggiungi ai preferiti");
+            }
+        } catch (SQLException | RemoteException e) {
             e.printStackTrace();
         }
 
@@ -328,8 +472,10 @@ public class RistoranteDetailController implements Initializable {
     }
 
     /**
-     * Aggiorna tutti i componenti dell'interfaccia utente con i dati del ristorante.
-     * L'aggiornamento viene eseguito sul thread della UI per evitare problemi di concorrenza.
+     * Aggiorna tutti i componenti dell'interfaccia utente con i dati del
+     * ristorante.
+     * L'aggiornamento viene eseguito sul thread della UI per evitare problemi di
+     * concorrenza.
      */
     private void updateUI() {
         if (ristorante == null) {
@@ -337,8 +483,7 @@ public class RistoranteDetailController implements Initializable {
             return;
         }
 
-
-        Platform.runLater(() -> {
+        //Platform.runLater(() -> {
             try {
                 // Informazioni base
                 if (nomeLabel != null) {
@@ -346,11 +491,13 @@ public class RistoranteDetailController implements Initializable {
                 }
 
                 if (indirizzoLabel != null) {
-                    indirizzoLabel.setText(ristorante.getIndirizzo() != null ? ristorante.getIndirizzo() : "Indirizzo non disponibile");
+                    indirizzoLabel.setText(ristorante.getIndirizzo() != null ? ristorante.getIndirizzo()
+                            : "Indirizzo non disponibile");
                 }
 
                 if (cittaLabel != null) {
-                    cittaLabel.setText(ristorante.getCitta() != null ? ristorante.getCitta() : "Località non disponibile");
+                    cittaLabel.setText(
+                            ristorante.getCitta() != null ? ristorante.getCitta() : "Località non disponibile");
                 }
 
                 if (cucinaLabel != null) {
@@ -380,13 +527,21 @@ public class RistoranteDetailController implements Initializable {
 
                 // Sito web
                 if (sitoWebLink != null) {
+                    String urlMichelin = ristorante.getUrlMichelin();
+                    boolean disponibile = urlMichelin != null && !urlMichelin.trim().isEmpty();
+                    sitoWebLink.setText("Visita il sito web nella Guida Michelin");
+                    sitoWebLink.setVisible(disponibile);
+                    sitoWebLink.setManaged(disponibile);
+
+                }
+                // Sito web ufficiale del ristorante
+                if (sitoWebLink1 != null) {
                     String sitoWeb = ristorante.getSitoWeb();
-                    if (sitoWeb != null && !sitoWeb.trim().isEmpty()) {
-                        sitoWebLink.setText("Visita il sito web nella Guida Michelin");
-                        sitoWebLink.setVisible(true);
-                    } else {
-                        sitoWebLink.setVisible(false);
-                    }
+                    boolean disponibile = sitoWeb != null && !sitoWeb.trim().isEmpty();
+
+                    sitoWebLink1.setText("Visita il sito ufficiale del ristorante");
+                    sitoWebLink1.setVisible(disponibile);
+                    sitoWebLink1.setManaged(disponibile);
                 }
 
                 // Bottone posizione - aggiorna la visibilità
@@ -396,36 +551,41 @@ public class RistoranteDetailController implements Initializable {
                     posizioneButton.setDisable(!hasLocation);
                 }
 
-               
                 // ⭐ Stelle Michelin (mostra solo se contiene una stella vera)
                 String premio = ristorante.getPremio();
-                String stelleGrafiche = "";
-
                 // Normalizziamo il testo
                 String p = premio == null ? "" : premio.toLowerCase();
 
+                String stelleGrafiche = "";
+
                 // Controlliamo se contiene una stella Michelin
-                if (p.contains("1") && p.contains("star")) {
+                if (p.contains("1") && p.contains("stell")) {
                     stelleGrafiche = "⭐";
-                } else if (p.contains("2") && p.contains("star")) {
+                } else if (p.contains("2") && p.contains("stell")) {
                     stelleGrafiche = "⭐⭐";
-                } else if (p.contains("3") && p.contains("star")) {
+                } else if (p.contains("3") && p.contains("stell")) {
                     stelleGrafiche = "⭐⭐⭐";
                 }
 
                 // Se abbiamo trovato delle stelle → mostra
-                if (!stelleGrafiche.isEmpty()) {
-                    premioLabel.setText(premio);      
-                    stelleLabel.setText(stelleGrafiche); 
+                if (!p.isEmpty() && !p.equals("nessun premio")) {
+                    premioLabel.setText(premio);
+                    stelleLabel.setText(stelleGrafiche);
                     premioContainer.setVisible(true);
                 } else {
                     premioContainer.setVisible(false);
                 }
 
-                // Nascondi tutta la sezione premi se non c’è nulla
-                premiContainer.setVisible(premioContainer.isVisible());
+                // Aggiorna la visualizzazione della Stella Verde Michelin
+                updateStellaVerdeDisplay();
 
+                // Mostra la sezione riconoscimenti se è presente
+                // almeno un premio Michelin oppure la Stella Verde
+                boolean mostraPremi = premioContainer.isVisible()
+                        || stellaVerdeContainer.isVisible();
 
+                premiContainer.setVisible(mostraPremi);
+                premiContainer.setManaged(mostraPremi);
 
                 // Servizi
                 if (serviziTextArea != null) {
@@ -454,15 +614,18 @@ public class RistoranteDetailController implements Initializable {
                 System.err.println("Errore durante l'aggiornamento dell'UI: " + e.getMessage());
                 e.printStackTrace();
             }
-        });
+        //});
     }
 
     /**
      * Verifica se il ristorante ha informazioni di posizione valide.
-     * @return {@code true} se il ristorante ha almeno un indirizzo o una località valida, {@code false} altrimenti.
+     * 
+     * @return {@code true} se il ristorante ha almeno un indirizzo o una località
+     *         valida, {@code false} altrimenti.
      */
     private boolean hasValidLocation() {
-        if (ristorante == null) return false;
+        if (ristorante == null)
+            return false;
 
         String indirizzo = ristorante.getIndirizzo();
         String citta = ristorante.getCitta();
@@ -472,8 +635,11 @@ public class RistoranteDetailController implements Initializable {
     }
 
     /**
-     * Costruisce una stringa con l'indirizzo completo del ristorante, formattata per essere usata nelle ricerche.
-     * @return Una {@link String} con l'indirizzo formattato per la ricerca, ad es. "Nome Ristorante, Via di Prova 123, Città".
+     * Costruisce una stringa con l'indirizzo completo del ristorante, formattata
+     * per essere usata nelle ricerche.
+     * 
+     * @return Una {@link String} con l'indirizzo formattato per la ricerca, ad es.
+     *         "Nome Ristorante, Via di Prova 123, Città".
      */
     private String buildFullAddress() {
         StringBuilder address = new StringBuilder();
@@ -506,7 +672,8 @@ public class RistoranteDetailController implements Initializable {
     /**
      * Gestisce l'evento di click sul pulsante "Posizione".
      * Costruisce un URL per Google Maps e tenta di aprirlo nel browser predefinito.
-     * Se la posizione non è disponibile o l'apertura fallisce, mostra un avviso all'utente.
+     * Se la posizione non è disponibile o l'apertura fallisce, mostra un avviso
+     * all'utente.
      */
     @FXML
     private void handlePosizioneClick() {
@@ -544,9 +711,12 @@ public class RistoranteDetailController implements Initializable {
     }
 
     /**
-     * Apre un URL esterno utilizzando diversi metodi come fallback per garantire la compatibilità.
+     * Apre un URL esterno utilizzando diversi metodi come fallback per garantire la
+     * compatibilità.
      * Prova prima con {@link HostServices}, poi con {@link Desktop} (se supportato)
-     * e infine con {@link ProcessBuilder} per l'apertura del comando specifico del sistema operativo.
+     * e infine con {@link ProcessBuilder} per l'apertura del comando specifico del
+     * sistema operativo.
+     * 
      * @param url La {@link String} dell'URL da aprire.
      */
     private void openExternalUrl(String url) {
@@ -599,21 +769,31 @@ public class RistoranteDetailController implements Initializable {
     }
 
     /**
-     * Aggiorna la visibilità dell'icona e dell'etichetta relative alla stella verde Michelin.
-     * Vengono mostrate solo se il ristorante ha la stella verde, altrimenti il container viene nascosto.
+     * Aggiorna la visibilità dell'icona e dell'etichetta relative alla stella verde
+     * Michelin.
+     * Vengono mostrate solo se il ristorante ha la stella verde, altrimenti il
+     * container viene nascosto.
      */
     private void updateStellaVerdeDisplay() {
-        if (stellaVerdeLabel == null) return;
+        if (stellaVerdeLabel == null)
+            return;
 
-        double stellaVerde = ristorante.getStellaVerde();
-        /*if (stellaVerde != null && !stellaVerde.trim().isEmpty() &&
-                !"No".equalsIgnoreCase(stellaVerde.trim()))*/ 
-        if (stellaVerde > 0){
+        boolean stellaVerde = ristorante.getStellaVerde();
+        System.out.println("DEBUG STELLA VERDE: " + stellaVerde);
+        System.out.println("DEBUG CONTAINER: " + stellaVerdeContainer);
+        System.out.println("DEBUG LABEL: " + stellaVerdeLabel);
+
+        /*
+         * if (stellaVerde != null && !stellaVerde.trim().isEmpty() &&
+         * !"No".equalsIgnoreCase(stellaVerde.trim()))
+         */
+        if (stellaVerde) {
             stellaVerdeLabel.setText("Stella Verde");
 
             // Mostra il container della stella verde se disponibile
             if (stellaVerdeContainer != null) {
                 stellaVerdeContainer.setVisible(true);
+                stellaVerdeContainer.setManaged(true);
             }
 
             // Carica icona stella verde se disponibile
@@ -630,15 +810,19 @@ public class RistoranteDetailController implements Initializable {
             // Nascondi il container della stella verde
             if (stellaVerdeContainer != null) {
                 stellaVerdeContainer.setVisible(false);
+                stellaVerdeContainer.setManaged(false);
             }
         }
     }
 
     /**
      * Formatta una stringa di servizi in un formato più leggibile,
-     * aggiungendo un bullet point e un a capo per ogni servizio separato da virgola o punto e virgola.
+     * aggiungendo un bullet point e un a capo per ogni servizio separato da virgola
+     * o punto e virgola.
+     * 
      * @param servizi La {@link String} grezza dei servizi.
-     * @return Una {@link String} formattata con bullet points, ad es. "• Servizio 1\n• Servizio 2".
+     * @return Una {@link String} formattata con bullet points, ad es. "• Servizio
+     *         1\n• Servizio 2".
      */
     private String formatServizi(String servizi) {
         if (servizi == null || servizi.trim().isEmpty()) {
@@ -654,6 +838,26 @@ public class RistoranteDetailController implements Initializable {
         }
 
         return formatted;
+    }
+
+    /**
+     * Gestisce il click sul collegamento alla Guida Michelin.
+     */
+    @FXML
+    private void handleMichelinClick() {
+        if (ristorante == null || ristorante.getUrlMichelin() == null ||
+                ristorante.getUrlMichelin().trim().isEmpty()) {
+            showAlert("Attenzione", "Nessun collegamento alla Guida Michelin disponibile.");
+            return;
+        }
+
+        String url = ristorante.getUrlMichelin().trim();
+
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            url = "https://" + url;
+        }
+
+        openExternalUrl(url);
     }
 
     /**
@@ -682,7 +886,8 @@ public class RistoranteDetailController implements Initializable {
 
     /**
      * Gestisce l'evento di click sul numero di telefono.
-     * Copia il numero di telefono del ristorante negli appunti di sistema e notifica l'utente con un {@link Alert}.
+     * Copia il numero di telefono del ristorante negli appunti di sistema e
+     * notifica l'utente con un {@link Alert}.
      */
     @FXML
     private void handleTelefonoClick() {
@@ -692,10 +897,9 @@ public class RistoranteDetailController implements Initializable {
 
             // Copia il numero negli appunti
             try {
-                java.awt.datatransfer.StringSelection stringSelection =
-                        new java.awt.datatransfer.StringSelection(telefono);
-                java.awt.datatransfer.Clipboard clipboard =
-                        java.awt.Toolkit.getDefaultToolkit().getSystemClipboard();
+                java.awt.datatransfer.StringSelection stringSelection = new java.awt.datatransfer.StringSelection(
+                        telefono);
+                java.awt.datatransfer.Clipboard clipboard = java.awt.Toolkit.getDefaultToolkit().getSystemClipboard();
                 clipboard.setContents(stringSelection, null);
 
                 showAlert("Info", "Numero di telefono copiato negli appunti: " + telefono);
@@ -708,7 +912,8 @@ public class RistoranteDetailController implements Initializable {
 
     /**
      * Gestisce l'evento di click sul pulsante per mostrare tutte le recensioni.
-     * Carica una nuova scena ({@code recensioni.fxml}) e passa i dati del ristorante al nuovo controller.
+     * Carica una nuova scena ({@code recensioni.fxml}) e passa i dati del
+     * ristorante al nuovo controller.
      * Imposta una callback per tornare a questa scena dopo l'interazione.
      */
     @FXML
@@ -738,7 +943,8 @@ public class RistoranteDetailController implements Initializable {
 
     /**
      * Gestisce l'evento di click sul pulsante "Preferito".
-     * Aggiunge o rimuove il ristorante dai preferiti dell'utente loggato, aggiornando
+     * Aggiunge o rimuove il ristorante dai preferiti dell'utente loggato,
+     * aggiornando
      * il testo del pulsante di conseguenza.
      */
     @FXML
@@ -748,7 +954,8 @@ public class RistoranteDetailController implements Initializable {
             return;
         }
 
-        if (ristorante == null) return;
+        if (ristorante == null)
+            return;
 
         String username = SessioneUtente.getUsernameUtente();
         String ristoranteTel = ristorante.getNumeroTelefono();
@@ -760,28 +967,46 @@ public class RistoranteDetailController implements Initializable {
                 server.savePreferito(username, ristoranteTel);
                 preferitoButton.setText("❤️ Rimuovi dai preferiti");
             }
-        } catch(RemoteException | SQLException e) {
+        } catch (RemoteException | SQLException e) {
             e.printStackTrace();
         }
     }
 
     /**
      * Carica le recensioni più recenti per il ristorante.
-     * Recupera tutte le recensioni, le ordina per data (dalla più recente) e visualizza solo le prime tre nella {@link ListView}.
+     * Recupera tutte le recensioni, le ordina per data (dalla più recente) e
+     * visualizza solo le prime tre nella {@link ListView}.
      */
     private void loadRecensioni() {
-        if (ristorante == null || recensioniRecentList == null) return;
+        if (ristorante == null || recensioniRecentList == null)
+            return;
 
         // Load only the 3 most recent reviews
-        ArrayList<Recensione> listaRecensioni = null;//gestioneRecensioni.getRecensioniRistorante(ristorante.getNome());
+        ArrayList<Recensione> listaRecensioni = new ArrayList<>();// gestioneRecensioni.getRecensioniRistorante(ristorante.getNome());
         try {
             listaRecensioni = server.getRecensioni(ristorante.getNumeroTelefono());
+            if (listaRecensioni == null) {
+                listaRecensioni = new ArrayList<>();
+            }
         } catch (RemoteException | SQLException e) {
             e.printStackTrace();
-        } 
+        }
+        // Calcola la media utilizzando tutte le recensioni.
+        double media = listaRecensioni.stream()
+                .mapToInt(Recensione::getStelle)
+                .average()
+                .orElse(0.0);
+
+        // Aggiorna le stelle e il numero totale delle recensioni.
+        aggiornaStelleRecensioni(media);
+
+        totaleRecensioniDettagliLabel.setText(
+                listaRecensioni.size() +
+                        (listaRecensioni.size() == 1 ? " recensione" : " recensioni"));
         ObservableList<Recensione> recensioni = FXCollections.observableArrayList(listaRecensioni);
         recensioni.sort((r1, r2) -> r2.getData().compareTo(r1.getData())); // Sort by date descending
 
+        // Mostra soltanto le tre recensioni più recenti.
         List<Recensione> tmp = listaRecensioni;
         if (recensioni.size() > 3) {
             tmp = recensioni.subList(0, 3);
@@ -791,7 +1016,44 @@ public class RistoranteDetailController implements Initializable {
     }
 
     /**
+     * Visualizza graficamente la media delle recensioni tramite cinque stelle.
+     *
+     * @param media media delle valutazioni ricevute dal ristorante
+     */
+    private void aggiornaStelleRecensioni(double media) {
+
+        recensioniStarBox.getChildren().clear();
+
+        int stelleIntere = (int) Math.floor(media);
+        boolean mezzaStella = (media - stelleIntere) >= 0.5;
+
+        for (int i = 0; i < 5; i++) {
+
+            Label stella = new Label();
+
+            if (i < stelleIntere) {
+                stella.setText("\u2605");
+                stella.setStyle(
+                        "-fx-font-size: 18px; -fx-text-fill: gold;");
+
+            } else if (i == stelleIntere && mezzaStella) {
+                stella.setText("\u2605");
+                stella.setStyle(
+                        "-fx-font-size: 18px; -fx-text-fill: gold; -fx-opacity: 0.5;");
+
+            } else {
+                stella.setText("\u2606");
+                stella.setStyle(
+                        "-fx-font-size: 18px; -fx-text-fill: gold;");
+            }
+
+            recensioniStarBox.getChildren().add(stella);
+        }
+    }
+
+    /**
      * Restituisce l'oggetto ristorante attualmente visualizzato dal controller.
+     * 
      * @return L'oggetto {@link Ristorante} corrente.
      */
     public Ristorante getRistorante() {
@@ -800,7 +1062,8 @@ public class RistoranteDetailController implements Initializable {
 
     /**
      * Aggiorna la lista delle recensioni recenti.
-     * Questo metodo è utile per ricaricare le recensioni quando si torna da un'altra schermata (es. aggiunta recensione).
+     * Questo metodo è utile per ricaricare le recensioni quando si torna da
+     * un'altra schermata (es. aggiunta recensione).
      */
     public void refreshRecensioni() {
         loadRecensioni();
@@ -808,7 +1071,8 @@ public class RistoranteDetailController implements Initializable {
 
     /**
      * Gestisce l'evento di click sul pulsante "Torna al menu principale".
-     * Esegue la callback di ritorno se impostata, altrimenti tenta di ripristinare il nodo radice
+     * Esegue la callback di ritorno se impostata, altrimenti tenta di ripristinare
+     * il nodo radice
      * della scena precedente o di caricare la schermata della lista dei ristoranti.
      */
     @FXML
@@ -840,7 +1104,8 @@ public class RistoranteDetailController implements Initializable {
 
     /**
      * Mostra una finestra di dialogo di tipo {@link Alert} all'utente.
-     * @param title Il titolo della finestra di dialogo.
+     * 
+     * @param title   Il titolo della finestra di dialogo.
      * @param message Il messaggio da visualizzare nel corpo della finestra.
      */
     private void showAlert(String title, String message) {
