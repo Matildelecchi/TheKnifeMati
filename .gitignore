@@ -11,3 +11,5 @@
 /TheKnifeMati/target
 .idea
 src/main/resources/secret.properties
+TheKnifeMati/bin/TheKnifeClient.jar
+TheKnifeMati/bin/TheKnifeServer.jar
