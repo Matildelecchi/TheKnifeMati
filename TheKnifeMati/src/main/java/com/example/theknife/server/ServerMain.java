@@ -145,29 +145,30 @@ public class ServerMain implements DBService {
             System.err.println("Password risulta vuota!");
             return;
         }
-        ensureDatabaseExists();
-        DBService stub = null;
+        if(ensureDatabaseExists()) {
+            DBService stub = null;
 
-        ServerMain obj = new ServerMain();
-        //obj.initializeDatabase();
-        // Bind the remote object's stub in the registry
-        Registry registry = null;
-        try {
-            stub = (DBService) UnicastRemoteObject.exportObject(
-                    obj, PORT_STUB);
-            registry = LocateRegistry.createRegistry(PORT);
-            registry.rebind("TimeService", stub);
-            System.err.println("Server ready");
-        } catch (RemoteException e) {
-            e.printStackTrace();
-        }
+            ServerMain obj = new ServerMain();
+            //obj.initializeDatabase();
+            // Bind the remote object's stub in the registry
+            Registry registry = null;
+            try {
+                stub = (DBService) UnicastRemoteObject.exportObject(
+                        obj, PORT_STUB);
+                registry = LocateRegistry.createRegistry(PORT);
+                registry.rebind("TimeService", stub);
+                System.err.println("Server ready");
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+        }   
     }
 
 /**
  * Verifica che il database 'theknife' esista; se non esiste lo crea e lo
  * popola eseguendo il dump SQL incluso nelle risorse del progetto.
  */
-    private static void ensureDatabaseExists() {
+    private static boolean ensureDatabaseExists() {
         System.out.println("Verifica esistenza database 'theknife'...");
         boolean dbExists = false;
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
@@ -179,11 +180,11 @@ public class ServerMain implements DBService {
             } else {
                 System.err.println("Errore connessione al database: " + e.getMessage());
                 e.printStackTrace();
-                return;
+                return false;
             }
         }
 
-        if (dbExists) return;
+        if (dbExists) return true;
 
         // Crea il database vuoto
         String postgresUrl = "jdbc:postgresql://localhost:5432/postgres";
@@ -193,24 +194,26 @@ public class ServerMain implements DBService {
             System.out.println("Database 'theknife' creato.");
         } catch (SQLException e) {
             System.err.println("Errore durante la creazione del database: " + e.getMessage());
-            return;
+            return false;
         }
 
         // Popola il database eseguendo il dump SQL tramite JDBC
         InputStream sqlStream = ServerMain.class.getResourceAsStream("/data/theknife.sql");
         if (sqlStream == null) {
             System.err.println("File 'theknife.sql' non trovato nelle risorse del progetto.");
-            return;
+            return false;
         }
 
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
             String content = new String(sqlStream.readAllBytes(), StandardCharsets.UTF_8);
             executeSqlScript(conn, content);
             System.out.println("Database inizializzato con successo.");
+            return true;
         } catch (Exception e) {
             System.err.println("Errore durante l'inizializzazione del database: " + e.getMessage());
             e.printStackTrace();
         }
+        return false;
     }
 
 /**
