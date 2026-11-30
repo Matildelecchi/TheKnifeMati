@@ -63,7 +63,7 @@
                 -->
 
                 <!-- Telefono -->
-                <Label text="Telefono:" GridPane.rowIndex="7" />
+                <Label fx:id="telefonoLabel" text="Telefono*:" GridPane.rowIndex="7" />
                 <TextField fx:id="telefonoField" promptText="Numero di telefono" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
                 <!-- URL -->

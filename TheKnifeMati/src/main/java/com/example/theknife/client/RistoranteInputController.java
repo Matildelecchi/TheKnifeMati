@@ -18,6 +18,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TextArea;
@@ -84,6 +85,9 @@ public class RistoranteInputController implements Initializable {
     /** @FXML private TextField longitudineField; Coordinate commentate */
     /** Campo di testo per la latitudine. */
     /** @FXML private TextField latitudineField; Coordinate commentate */
+    /** Etichetta del numero di telefono. */
+    @FXML
+    private Label telefonoLabel;
     /** Campo di testo per il numero di telefono. */
     @FXML
     private TextField telefonoField;
@@ -166,6 +170,7 @@ public class RistoranteInputController implements Initializable {
         indirizzoField.setText(ristorante.getIndirizzo());
         cittaField.setText(ristorante.getCitta());
         statoField.setText(ristorante.getStato());
+        telefonoLabel.setText("Telefono:");
         telefonoField.setText(ristorante.getNumeroTelefono());
         urlField.setText(ristorante.getUrlMichelin());
         sitoWebField.setText(ristorante.getSitoWeb());
@@ -396,6 +401,10 @@ public class RistoranteInputController implements Initializable {
         // Verifica che lo stato/nazione sia stato inserito.
         if (statoField.getText().trim().isEmpty()) {
             errori.append("- Lo stato è obbligatorio\n");
+        }
+        String telefono = telefonoField.getText();
+        if (ristoranteInModifica == null && (telefono == null || telefono.isBlank())) {
+            errori.append("- Il numero di telefono è obbligatorio\n");
         }
         if (prezzoComboBox.getValue() == null) {
             errori.append("- La fascia di prezzo è obbligatoria\n");
