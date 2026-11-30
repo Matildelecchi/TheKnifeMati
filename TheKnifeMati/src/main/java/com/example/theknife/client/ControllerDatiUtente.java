@@ -15,6 +15,8 @@ import java.util.ResourceBundle;
 import com.example.theknife.common.DBService;
 import com.example.theknife.common.Utente;
 
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -24,8 +26,13 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.layout.AnchorPane;
+import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+import javafx.util.Duration;
 
 /**
  * Controller della schermata di gestione del profilo utente.
@@ -40,7 +47,8 @@ import javafx.stage.Stage;
  * </p>
  *
  * <p>
- * Le modifiche vengono validate lato client e poi inviate al server tramite RMI.
+ * Le modifiche vengono validate lato client e poi inviate al server tramite
+ * RMI.
  * </p>
  *
  * @author Claudio Bonci, 759939, Sede CO
@@ -52,6 +60,8 @@ import javafx.stage.Stage;
  */
 public class ControllerDatiUtente implements Initializable {
 
+    @FXML
+    private AnchorPane userData;
     @FXML
     private Text campoEmail;
     @FXML
@@ -93,6 +103,9 @@ public class ControllerDatiUtente implements Initializable {
 
     /** Riferimento al servizio remoto RMI. */
     private static DBService server;
+    private Thread notify;
+    private Stage smallStage;
+    private PauseTransition pause;
 
     /**
      * Applica il foglio di stile CSS principale alla scena, evitando duplicazioni.
@@ -152,20 +165,20 @@ public class ControllerDatiUtente implements Initializable {
         } catch (RemoteException | SQLException e) {
             e.printStackTrace();
         }
-        if(field.equals("all")) {
+        if (field.equals("all")) {
             nomeField.setText(user.getNome());
             cognomeField.setText(user.getCognome());
             statoField.setText(user.getStato());
             cittaField.setText(user.getCitta());
-        } else if(field.equals("nome")) {
+        } else if (field.equals("nome")) {
             nomeField.setText(user.getNome());
-        } else if(field.equals("cognome")) {
+        } else if (field.equals("cognome")) {
             cognomeField.setText(user.getCognome());
-        } else if(field.equals("citta")) {
+        } else if (field.equals("citta")) {
             cittaField.setText(user.getCitta());
-        } else if(field.equals("stato")) {
+        } else if (field.equals("stato")) {
             statoField.setText(user.getStato());
-        } else if(field.equals("password_hash")) {
+        } else if (field.equals("password_hash")) {
             clearPsw();
         }
     }
@@ -190,14 +203,16 @@ public class ControllerDatiUtente implements Initializable {
     /**
      * Mostra un alert all’utente.
      *
-     * @param titolo titolo finestra
+     * @param titolo    titolo finestra
      * @param messaggio contenuto
-     * @param tipo tipo di alert
+     * @param tipo      tipo di alert
      */
 
     private void mostraAvviso(String titolo, String messaggio, Alert.AlertType tipoAvviso) {
         Alert avviso = new Alert(tipoAvviso);
         avviso.setTitle(titolo);
+        Stage stage = (Stage) avviso.getDialogPane().getScene().getWindow();
+        stage.getIcons().add(new Image(getClass().getResourceAsStream("/data/IMG/LOGO.png")));
         avviso.setHeaderText(null);
         avviso.setContentText(messaggio);
         avviso.showAndWait();
@@ -210,7 +225,8 @@ public class ControllerDatiUtente implements Initializable {
      * e nella sessione utente, altrimenti mostra un messaggio di errore.
      * </p>
      *
-     * @throws IOException se si verifica un errore durante l'aggiornamento dei dati.
+     * @throws IOException se si verifica un errore durante l'aggiornamento dei
+     *                     dati.
      */
     @FXML
     private void cambiaNome() throws IOException {
@@ -226,11 +242,13 @@ public class ControllerDatiUtente implements Initializable {
     /**
      * Gestisce la modifica del cognome dell'utente.
      * <p>
-     * Se il cognome inserito è diverso da quello attuale, aggiorna il dato sul server
+     * Se il cognome inserito è diverso da quello attuale, aggiorna il dato sul
+     * server
      * e nella sessione utente, altrimenti mostra un messaggio di errore.
      * </p>
      *
-     * @throws IOException se si verifica un errore durante l'aggiornamento dei dati.
+     * @throws IOException se si verifica un errore durante l'aggiornamento dei
+     *                     dati.
      */
     @FXML
     private void cambiaCognome() throws IOException {
@@ -250,7 +268,8 @@ public class ControllerDatiUtente implements Initializable {
      * e nella sessione utente, altrimenti mostra un messaggio di errore.
      * </p>
      *
-     * @throws IOException se si verifica un errore durante l'aggiornamento dei dati.
+     * @throws IOException se si verifica un errore durante l'aggiornamento dei
+     *                     dati.
      */
     @FXML
     private void cambiaStato() throws IOException {
@@ -270,7 +289,8 @@ public class ControllerDatiUtente implements Initializable {
      * e nella sessione utente, altrimenti mostra un messaggio di errore.
      * </p>
      *
-     * @throws IOException se si verifica un errore durante l'aggiornamento dei dati.
+     * @throws IOException se si verifica un errore durante l'aggiornamento dei
+     *                     dati.
      */
     @FXML
     private void cambiaCitta() throws IOException {
@@ -286,18 +306,20 @@ public class ControllerDatiUtente implements Initializable {
     /**
      * Gestisce la modifica della password dell'utente.
      * <p>
-     * Verifica che la vecchia password inserita sia corretta, valida la complessità 
-     * della nuova password e la sua conferma, e infine aggiorna la password sul server.
+     * Verifica che la vecchia password inserita sia corretta, valida la complessità
+     * della nuova password e la sua conferma, e infine aggiorna la password sul
+     * server.
      * </p>
      *
-     * @throws NoSuchAlgorithmException se l'algoritmo di hashing SHA-256 non è disponibile.
+     * @throws NoSuchAlgorithmException se l'algoritmo di hashing SHA-256 non è
+     *                                  disponibile.
      */
     @FXML
     private void cambiaPsw() throws NoSuchAlgorithmException {
         String vPassword = cifraPassword(vecchiaPassword.getText());
 
         try {
-            if(!server.getUtenteByUsername(SessioneUtente.getUsernameUtente()).getPasswordHash().equals(vPassword)) {
+            if (!server.getUtenteByUsername(SessioneUtente.getUsernameUtente()).getPasswordHash().equals(vPassword)) {
                 mostraAvviso("Errori di Validazione", "Password inserita non è corretta", Alert.AlertType.WARNING);
             }
         } catch (RemoteException | SQLException e) {
@@ -328,8 +350,8 @@ public class ControllerDatiUtente implements Initializable {
             }
         }
 
-        if(errori.isEmpty()) {
-            if(confermaPsw.isEmpty()) {
+        if (errori.isEmpty()) {
+            if (confermaPsw.isEmpty()) {
                 errori.add("La password non è stata confermata");
             } else if (!password.equals(confermaPsw)) {
                 errori.add("La password non è uguale nei campi");
@@ -349,7 +371,8 @@ public class ControllerDatiUtente implements Initializable {
     }
 
     /**
-     * Ripulisce i campi di testo relativi all'inserimento e alla conferma della nuova password.
+     * Ripulisce i campi di testo relativi all'inserimento e alla conferma della
+     * nuova password.
      */
     private void clearPsw() {
         vecchiaPassword.setText("");
@@ -378,23 +401,24 @@ public class ControllerDatiUtente implements Initializable {
         }
         return stringaEsadecimale.toString();
     }
-    
+
     /**
      * Modifica un campo dell’utente sul server.
      *
      * @param field campo da modificare
-     * @param set nuovo valore
+     * @param set   nuovo valore
      */
-    
+
     private void changeData(String field, String set) throws IOException {
         try {
             server.modifyUsernameCampo(SessioneUtente.getUsernameUtente(), field, set);
+            setPopUp();
         } catch (RemoteException | SQLException e) {
             System.err.println("Errore nella modifica utente: " + e.getMessage());
         }
 
         setText(field);
-        
+
     }
 
     /**
@@ -409,6 +433,7 @@ public class ControllerDatiUtente implements Initializable {
         if (resourceUrl == null) {
             throw new IOException("FXML file not found: login.fxml");
         }
+        interrompiNotifica();
         FXMLLoader loader = new FXMLLoader(resourceUrl);
         Parent root = loader.load();
         Stage currentStage = (Stage) buttonLogout.getScene().getWindow();
@@ -429,6 +454,7 @@ public class ControllerDatiUtente implements Initializable {
             if (resourceUrl == null) {
                 throw new IOException("FXML file not found: user-profile.fxml");
             }
+            interrompiNotifica();
             FXMLLoader loader = new FXMLLoader(resourceUrl);
             Parent root = loader.load();
             Stage currentStage = (Stage) buttonIndietro.getScene().getWindow();
@@ -454,5 +480,69 @@ public class ControllerDatiUtente implements Initializable {
         alert.setHeaderText(header);
         alert.setContentText(content);
         alert.showAndWait();
+    }
+
+    private void interrompiNotifica() {
+        Platform.runLater(() -> {
+            if (pause != null)
+                pause.stop();
+            if (smallStage.isShowing() && smallStage != null)
+                smallStage.close();
+
+            pause = null;
+            smallStage = null;
+        });
+    }
+
+    private void setPopUp() {
+        notify = new Thread(() -> {
+            try {
+                Platform.runLater(() -> {
+                    try {
+                        FXMLLoader loader = new FXMLLoader(getClass().getResource("notification.fxml"));
+                        Parent root = loader.load();
+
+                        smallStage = new Stage();
+                        Scene scene = new Scene(root);
+                        addStylesheet(scene);
+                        smallStage.setScene(scene);
+
+                        NotificationController controller = loader.getController();
+                        controller.setUp();
+
+                        Stage parentStage = (Stage) userData.getScene().getWindow();
+                        smallStage.initOwner(parentStage);
+                        smallStage.initStyle(StageStyle.TRANSPARENT);
+                        scene.setFill(Color.TRANSPARENT);
+                        smallStage.setAlwaysOnTop(true);
+                        smallStage.show();
+
+                        smallStage.setX(parentStage.getX() + (parentStage.getWidth() - smallStage.getWidth()) / 2);
+                        smallStage.setY(parentStage.getY() + 40);
+
+                        pause = new PauseTransition(Duration.seconds(2.3));
+                        pause.setOnFinished(e -> smallStage.close());
+                        pause.play();
+
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                    /*
+                     * Alert.AlertType tipoAvviso = Alert.AlertType.CONFIRMATION;
+                     * String messaggio = "Operazione avvenuta con successo";
+                     * Alert avviso = new Alert(tipoAvviso);
+                     * avviso.setTitle(null);
+                     * avviso.setHeaderText(null);
+                     * avviso.setContentText(messaggio);
+                     * avviso.show();
+                     */
+                });
+
+            } catch (Exception e) {
+                System.out.println("Errore del pop-up: " + e.getMessage());
+            }
+        });
+
+        notify.start();
     }
 }

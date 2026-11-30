@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane id="popUp" fx:id="fxPopUp" prefHeight="46.0" prefWidth="323.0" stylesheets="/data/stile.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.theknife.client.NotificationController">
+  <children>
+    <Label fx:id="textOperazione" alignment="CENTER" contentDisplay="CENTER" prefHeight="46.0" prefWidth="323.0" text="Label" textAlignment="CENTER" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+      <font>
+        <Font size="18.0" />
+      </font>
+      <cursor>
+        <Cursor fx:constant="DEFAULT" />
+      </cursor>
+    </Label>
+  </children>
+</AnchorPane>
