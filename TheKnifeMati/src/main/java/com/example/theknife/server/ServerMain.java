@@ -94,6 +94,17 @@ public class ServerMain implements DBService {
      */
     private static String PASSWORD = "";
 
+    enum Esito {
+        APPROVED,
+        ERROR_PSW,
+        ERROR_DB,
+        NULL
+    }
+
+    private static final String RESET = "\u001B[0m";
+    private static final String RED = "\u001B[31m";
+    private static final String GREEN = "\u001B[32m";
+
     /**
      * Restituisce una connessione al database PostgreSQL.
      *
@@ -132,25 +143,32 @@ public class ServerMain implements DBService {
     public static void main(String[] args) throws RemoteException {
         System.out.println("Hello from Server!\n");
         Scanner scanner = new Scanner(System.in);
-        /*
-         * if (args.length > 0) {
-         * serverCommand(args.clone());
-         * return;
-         * }
-         */
-        System.out.println("Inserire la password per accedere al database:");
+
+        System.out.print("Inserire la password per accedere al database: ");
         PASSWORD = scanner.next();
-        scanner.close();
-        // saveProprieta();
-        if (PASSWORD == null || PASSWORD.isEmpty()) {
-            System.err.println("Password risulta vuota!");
-            return;
+        //scanner.close();
+        //PASSWORD = "password";
+        //Esito esito = Esito.START;
+        Esito esito = ensureDatabaseExists();
+        boolean check = false;
+
+        while(esito == Esito.ERROR_PSW) {
+            System.out.println(RED+"\n* Errore nella connessione con il database"+RESET);
+            System.out.print("\nRiprovare a inserire la password o premere invio per chiuder il programma: ");
+            PASSWORD = scanner.next();
+            if(PASSWORD == null || PASSWORD.isEmpty()) {
+                esito = Esito.NULL;
+                break;
+            }
+            esito = ensureDatabaseExists();
         }
-        if (ensureDatabaseExists()) {
+
+        if(esito == Esito.APPROVED) {
+            scanner.close();
             DBService stub = null;
 
             ServerMain obj = new ServerMain();
-            // obj.initializeDatabase();
+            //obj.initializeDatabase();
             // Bind the remote object's stub in the registry
             Registry registry = null;
             try {
@@ -158,10 +176,14 @@ public class ServerMain implements DBService {
                         obj, PORT_STUB);
                 registry = LocateRegistry.createRegistry(PORT);
                 registry.rebind("TimeService", stub);
-                System.err.println("Server ready");
+                System.err.println(GREEN+"Server ready "+RESET);
             } catch (RemoteException e) {
                 e.printStackTrace();
             }
+        } else if(esito != Esito.NULL) {
+            System.out.print(RED+"Si è verificato un errore, per chiuder il programma premere invio... "+RESET);
+            scanner.nextLine();
+            scanner.close();
         }
     }
 
@@ -169,53 +191,52 @@ public class ServerMain implements DBService {
      * Verifica che il database 'theknife' esista; se non esiste lo crea e lo
      * popola eseguendo il dump SQL incluso nelle risorse del progetto.
      */
-    private static boolean ensureDatabaseExists() {
+    private static Esito ensureDatabaseExists() {
         System.out.println("Verifica esistenza database 'theknife'...");
         boolean dbExists = false;
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
             dbExists = true;
-            System.out.println("Database 'theknife' trovato.");
+            System.out.println(GREEN+"Database 'theknife' trovato."+RESET);
         } catch (SQLException e) {
             if ("3D000".equals(e.getSQLState())) {
                 System.out.println("Database 'theknife' non trovato. Inizializzazione in corso...");
             } else {
-                System.err.println("Errore connessione al database: " + e.getMessage());
+                System.err.println(RED+"Errore connessione al database: "+ RESET + e.getMessage());
                 e.printStackTrace();
-                return false;
+                return Esito.ERROR_PSW;
             }
         }
 
-        if (dbExists)
-            return true;
+        if (dbExists) return Esito.APPROVED;
 
         // Crea il database vuoto
         String postgresUrl = "jdbc:postgresql://localhost:5432/postgres";
         try (Connection conn = DriverManager.getConnection(postgresUrl, USER, PASSWORD);
-                Statement stmt = conn.createStatement()) {
+             Statement stmt = conn.createStatement()) {
             stmt.execute("CREATE DATABASE theknife");
             System.out.println("Database 'theknife' creato.");
         } catch (SQLException e) {
-            System.err.println("Errore durante la creazione del database: " + e.getMessage());
-            return false;
+            System.err.println(RED+"Errore durante la creazione del database: "+ RESET + e.getMessage());
+            return Esito.ERROR_DB;
         }
 
         // Popola il database eseguendo il dump SQL tramite JDBC
         InputStream sqlStream = ServerMain.class.getResourceAsStream("/data/theknife.sql");
         if (sqlStream == null) {
-            System.err.println("File 'theknife.sql' non trovato nelle risorse del progetto.");
-            return false;
+            System.err.println(RED+"File 'theknife.sql' non trovato nelle risorse del progetto."+RESET);
+            return Esito.ERROR_DB;
         }
 
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
             String content = new String(sqlStream.readAllBytes(), StandardCharsets.UTF_8);
             executeSqlScript(conn, content);
             System.out.println("Database inizializzato con successo.");
-            return true;
+            return Esito.APPROVED;
         } catch (Exception e) {
-            System.err.println("Errore durante l'inizializzazione del database: " + e.getMessage());
+            System.err.println(RED+"Errore durante l'inizializzazione del database: "+ RESET + e.getMessage());
             e.printStackTrace();
+            return Esito.ERROR_DB;
         }
-        return false;
     }
 
     /**
