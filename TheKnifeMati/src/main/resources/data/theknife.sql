@@ -235,7 +235,6 @@ COPY public.recensioni (id_rec, titolo, testo, stelle, data_rec, ora, num_tel, u
 6	Bellissimo	Ristorante incredibile!	5.0	2026-07-06	15:48:15.290182	3331043321	Mossi
 7	Incredibile	Semplicemente meraviglioso!	5.0	2026-07-06	16:03:09.907045	3667852649	Verdi22
 8	Bellissimo!	Insredibilmente curato	5.0	2026-07-07	14:02:51.314289	3338196001	Mossi
-9	Peccato	Bello ma non come la prima volta	4.0	2026-07-07	14:03:17.445557	3338196001	Mossi
 \.
 
 

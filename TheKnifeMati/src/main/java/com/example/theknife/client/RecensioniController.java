@@ -112,6 +112,10 @@ public class RecensioniController {
     private Button indietroButton;
     @FXML
     private Button modificaRispostaButton;
+    @FXML
+    private Button eliminaRispostaButton;
+    @FXML
+    private Button indietroRispostaButton;
 
     /** Area risposta ristoratore */
     @FXML
@@ -330,7 +334,13 @@ public class RecensioniController {
         indietroButton.setVisible(false);
         rispondiButton.setVisible(isRistoratore && isProprietario);
         modificaRispostaButton.setVisible(false); // Inizialmente nascosto
+        eliminaRispostaButton.setVisible(false);
+        indietroRispostaButton.setVisible(false);
         rispostaBox.setVisible(isRistoratore && isProprietario);
+
+        rispostaTextArea.setDisable(isProprietario);
+        titoloText.setDisable(isProprietario);
+        setStars(isProprietario);
         // rispostaBox.setVisible(false);
         // rispostaTextArea.setVisible(false);
 
@@ -355,7 +365,7 @@ public class RecensioniController {
             }
         });
         Recensione selected = tableView.getSelectionModel().getSelectedItem();
-        if (selected != null) {
+        if (selected != null && selected.getUsername().equals(SessioneUtente.getUsernameUtente())) {
             setPersonal(selected);
         } else {
             pulisciCampi();
@@ -363,7 +373,7 @@ public class RecensioniController {
     }
 
     private void setPersonal(Recensione recensione) {
-        System.out.println(recensione);
+        //System.out.println(recensione);
         inviaButton.setVisible(false);
         modificaButton.setVisible(true);
         eliminaButton.setVisible(true);
@@ -504,9 +514,10 @@ public class RecensioniController {
                 }
             }
 
-            boolean puo_recensire = SessioneUtente.isUtenteLoggato() && (!isRistoratore || !isProprietario);
+            boolean puo_recensire = SessioneUtente.isUtenteLoggato() && (!isProprietario);
 
             if (newVal != null) {
+                rispostaTextArea.clear();
                 boolean isAutore = newVal.getUsername().equals(currentUser);
                 boolean hasRisposta = newVal.getRisposta() != null && !newVal.getRisposta().isEmpty();
 
@@ -518,6 +529,8 @@ public class RecensioniController {
                 // Visibilità per ristoratore proprietario
                 rispondiButton.setVisible(isRistoratore && isProprietario && !hasRisposta);
                 modificaRispostaButton.setVisible(isRistoratore && isProprietario && hasRisposta);
+                eliminaRispostaButton.setVisible(isRistoratore && isProprietario && hasRisposta);
+                indietroRispostaButton.setVisible(isRistoratore && isProprietario && hasRisposta);
                 // rispostaBox.setVisible(isRistoratore && isProprietario);
 
                 // Precompila i campi se è l'autore della recensione
@@ -532,22 +545,14 @@ public class RecensioniController {
                 titoloText.setText(newVal.getTitolo());
                 if (isAutore && puo_recensire) {
                     recensioneTextArea.setDisable(false);
-                    star1.setDisable(false);
-                    star2.setDisable(false);
-                    star3.setDisable(false);
-                    star4.setDisable(false);
-                    star5.setDisable(false);
+                    setStars(false);
                     titoloText.setDisable(false);
                     indietroButton.setVisible(false);
                 } else {
                     recensioneTextArea.setDisable(true);
-                    star1.setDisable(true);
-                    star2.setDisable(true);
-                    star3.setDisable(true);
-                    star4.setDisable(true);
-                    star5.setDisable(true);
+                    setStars(true);
                     titoloText.setDisable(true);
-                    indietroButton.setVisible(true);
+                    indietroButton.setVisible(!isAutore);
                 }
                 /*
                  * if (isAutore && puo_recensire) {
@@ -575,17 +580,31 @@ public class RecensioniController {
                     rispostaTextArea.setText(newVal.getRisposta());
                     if (isProprietario && isRistoratore) {
                         modificaRispostaButton.setVisible(true);
+                        eliminaRispostaButton.setVisible(true);
                         rispondiButton.setVisible(false);
+                        modificaButton.setVisible(false);
+                        eliminaButton.setVisible(false);
+                        indietroButton.setVisible(false);
                         rispostaTextArea.setDisable(false);
+                        indietroRispostaButton.setVisible(true);
                     } else {
                         rispostaTextArea.setDisable(true);
                         modificaRispostaButton.setVisible(false);
+                        eliminaRispostaButton.setVisible(false);
                         rispondiButton.setVisible(false);
+                        indietroRispostaButton.setVisible(false);
+                        modificaButton.setVisible(true);
+                        indietroButton.setVisible(true);
+                        eliminaButton.setVisible(true);
                     }
                 } else {
                     if (isProprietario && isRistoratore) {
+                        rispostaBox.setVisible(true);
                         modificaRispostaButton.setVisible(false);
+                        eliminaRispostaButton.setVisible(false);
                         rispondiButton.setVisible(true);
+                        indietroRispostaButton.setVisible(false);
+                        indietroButton.setVisible(false);
                     } else {
                         rispostaBox.setVisible(false);
                     }
@@ -594,15 +613,35 @@ public class RecensioniController {
             } else {
                 // pulisciCampi();
                 ritornaCampi();
-                /*
-                 * modificaButton.setVisible(false);
-                 * eliminaButton.setVisible(false);
-                 * rispondiButton.setVisible(false);
-                 * modificaRispostaButton.setVisible(false);
-                 * inviaButton.setVisible(puo_recensire);
-                 */
+                if (isProprietario) {
+                    modificaButton.setVisible(false);
+                    eliminaButton.setVisible(false);
+                    rispondiButton.setVisible(false);
+                    indietroButton.setVisible(false);
+                    modificaRispostaButton.setVisible(false);
+                    eliminaRispostaButton.setVisible(false);
+                    indietroRispostaButton.setVisible(false);
+                    inviaButton.setVisible(puo_recensire);
+                    recensioneTextArea.setDisable(true);
+                    titoloText.setDisable(true);
+                }
+                /*modificaButton.setVisible(false);
+                eliminaButton.setVisible(false);
+                rispondiButton.setVisible(false);
+                modificaRispostaButton.setVisible(false);
+                inviaButton.setVisible(puo_recensire);
+                recensioneTextArea.setDisable(true);
+                titoloText.setDisable(true);*/
             }
         });
+    }
+
+    private void setStars(boolean b) {
+        star1.setDisable(b);
+        star2.setDisable(b);
+        star3.setDisable(b);
+        star4.setDisable(b);
+        star5.setDisable(b);
     }
 
     /**
@@ -685,13 +724,22 @@ public class RecensioniController {
         // pulisciCampi();
         ritornaCampi();
         recensioneTextArea.setDisable(false);
-        star1.setDisable(false);
-        star2.setDisable(false);
-        star3.setDisable(false);
-        star4.setDisable(false);
-        star5.setDisable(false);
+        setStars(false);
         titoloText.setDisable(false);
         indietroButton.setVisible(false);
+    }
+
+    @FXML
+    private void handleIndietroRisposta() {
+        //ritornaCampi();
+        pulisciCampi();
+        recensioneTextArea.setDisable(true);
+        setStars(true);
+        titoloText.setDisable(true);
+        indietroButton.setVisible(false);
+        modificaButton.setVisible(false);
+        inviaButton.setVisible(false);
+        eliminaButton.setVisible(false);
     }
 
     /**
@@ -701,18 +749,21 @@ public class RecensioniController {
     private void aggiornaPieChart() {
         pieChart.getData().clear();
         Map<Integer, Integer> recensioniMap = new HashMap<>();
-        int totale = 0;
+        // int totale = 0;
 
         // Conta le recensioni per ogni numero di stelle basandosi sulla lista filtrata
         // lato server
-        for (Recensione r : masterRecensioniList) {
+        for (Recensione r : tableView.getItems()) {
+            // for (Recensione r : masterRecensioniList) {
             recensioniMap.merge(r.getStelle(), 1, Integer::sum);
-            totale++;
+            // totale++;
         }
 
         // Mostra sempre tutte le 5 quantità di stelle, anche se il conteggio è zero
         for (int stelle = 1; stelle <= 5; stelle++) {
-            pieChart.getData().add(new PieChart.Data(stelle + " ⭐", recensioniMap.getOrDefault(stelle, 0)));
+            if (recensioniMap.containsKey(stelle)) {
+                pieChart.getData().add(new PieChart.Data(stelle + " ⭐", recensioniMap.getOrDefault(stelle, 0)));
+            }
         }
 
         if (totaleRecensioniLabel != null) {
@@ -824,6 +875,7 @@ public class RecensioniController {
         // gestioneRecensioni.eliminaRecensione(selected.getUsername(), numTelefono);
         try {
             server.removeRecensione(selected.getIdRec(), SessioneUtente.getUsernameUtente());
+            server.removeRisposta(selected.getIdRec());
         } catch (SQLException | RemoteException e) {
             e.printStackTrace();
         }
@@ -874,10 +926,27 @@ public class RecensioniController {
          * }
          */
         setStelleUI(3);
-        inviaButton.setVisible(true);
+        boolean isProprietario = false;
+        boolean isRistoratore = SessioneUtente.isRistoratore();
+        String currentUser = SessioneUtente.getUsernameUtente();
+        if (isRistoratore && numTelefono != null && currentUser != null) {
+            try {
+                ArrayList<String> numRistoranti = server.getNumeriTelefonoRisoranti(currentUser);
+                isProprietario = numRistoranti.contains(numTelefono);
+            } catch (RemoteException | SQLException e) {
+                e.printStackTrace();
+            }
+        }
+        inviaButton.setVisible(!isProprietario);
         modificaButton.setVisible(false);
         eliminaButton.setVisible(false);
+        indietroButton.setVisible(false);
         tableView.getSelectionModel().clearSelection();
+        rispostaBox.setVisible(isRistoratore);
+        rispostaTextArea.setDisable(!isProprietario);
+        titoloText.setDisable(isProprietario);
+        recensioneTextArea.setDisable(isProprietario);
+        setStars(isProprietario);
     }
 
     /**
@@ -950,6 +1019,50 @@ public class RecensioniController {
         alert.setTitle("Successo");
         alert.setHeaderText(null);
         alert.setContentText("Risposta modificata con successo!");
+        alert.showAndWait();
+    }
+
+    @FXML
+    private void handleEliminaRisposta() {
+        Recensione selected = tableView.getSelectionModel().getSelectedItem();
+        if (selected == null || !SessioneUtente.isRistoratore()) {
+            mostraErrore("Errore", "Non puoi eliminare questa risposta.");
+            return;
+        }
+
+        // Verifica che il ristoratore sia proprietario del ristorante
+        String currentUser = SessioneUtente.getUsernameUtente();
+        // List<String> ownedRestaurants =
+        // ownershipService.getOwnedRestaurants(currentUser);
+        ArrayList<String> ownedRestaurants = null;
+        try {
+            ownedRestaurants = server.getNumeriTelefonoRisoranti(currentUser);
+        } catch (RemoteException | SQLException e) {
+            e.printStackTrace();
+        }
+        if (ownedRestaurants == null || !ownedRestaurants.contains(numTelefono)) {
+            mostraErrore("Errore", "Puoi eliminare le risposte solo nei tuoi ristoranti.");
+            return;
+        }
+
+        if (rispostaTextArea.getText().trim().isEmpty()) {
+            mostraErrore("Errore", "Il testo della risposta non può essere vuoto.");
+            return;
+        }
+
+        try {
+            server.removeRisposta(selected.getIdRec());
+        } catch (SQLException | RemoteException e) {
+            e.printStackTrace();
+        }
+        refreshData();
+        notificaAggiornamentoRecensioni();
+
+        // Mostra conferma
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Successo");
+        alert.setHeaderText(null);
+        alert.setContentText("Risposta eliminata con successo!");
         alert.showAndWait();
     }
 }

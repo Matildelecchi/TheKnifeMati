@@ -44,11 +44,11 @@
         <HBox alignment="CENTER_LEFT" spacing="10">
           <Label text="Stelle:" />
         <HBox spacing="3">
-          <Label fx:id="star1" text="☆" style="-fx-font-size: 18px; -fx-cursor: hand;" />
-          <Label fx:id="star2" text="☆" style="-fx-font-size: 18px; -fx-cursor: hand;" />
-          <Label fx:id="star3" text="☆" style="-fx-font-size: 18px; -fx-cursor: hand;" />
-          <Label fx:id="star4" text="☆" style="-fx-font-size: 18px; -fx-cursor: hand;" />
-          <Label fx:id="star5" text="☆" style="-fx-font-size: 18px; -fx-cursor: hand;" />
+          <Label fx:id="star1" style="-fx-font-size: 18px; -fx-cursor: hand;" text="☆" />
+          <Label fx:id="star2" style="-fx-font-size: 18px; -fx-cursor: hand;" text="☆" />
+          <Label fx:id="star3" style="-fx-font-size: 18px; -fx-cursor: hand;" text="☆" />
+          <Label fx:id="star4" style="-fx-font-size: 18px; -fx-cursor: hand;" text="☆" />
+          <Label fx:id="star5" style="-fx-font-size: 18px; -fx-cursor: hand;" text="☆" />
       </HBox>
           <Label alignment="CENTER_RIGHT" prefHeight="18.0" prefWidth="138.0" text="Titolo: " />
           <TextField fx:id="titoloText" />
@@ -66,6 +66,8 @@
         <HBox spacing="10">
           <Button fx:id="rispondiButton" onAction="#handleRispondi" text="Invia Risposta" />
           <Button fx:id="modificaRispostaButton" onAction="#handleModificaRisposta" text="Modifica Risposta" />
+               <Button fx:id="eliminaRispostaButton" onAction="#handleEliminaRisposta" text="Elimina Risposta" />
+               <Button fx:id="indietroRispostaButton" onAction="#handleIndietroRisposta" text="Indietro" />
         </HBox>
       </VBox>
     </VBox>
