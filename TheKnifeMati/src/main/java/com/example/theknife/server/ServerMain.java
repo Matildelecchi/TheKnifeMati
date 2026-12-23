@@ -241,9 +241,11 @@ public class ServerMain implements DBService {
 
     /**
      * Esegue uno script SQL su una connessione JDBC attiva.
-     * Gestisce istruzioni DDL standard e blocchi COPY ... FROM stdin
-     * (tipici dei dump pg_dump) tramite il CopyManager PostgreSQL.
-     * Le righe che iniziano con '\' (meta-comandi psql) vengono ignorate.
+     *
+     * <p>
+     * Le istruzioni SQL vengono raccolte fino a una riga che termina con {@code ;}.
+     * Per {@code COPY ... FROM stdin}, le righe successive contengono i dati da
+     * importare fino al marcatore {@code \.}.
      *
      * @param conn   connessione al database.
      * @param script contenuto testuale dello script SQL.
@@ -257,11 +259,13 @@ public class ServerMain implements DBService {
         String copyStatement = null;
 
         for (String rawLine : lines) {
+            // Usa trim() per riconoscere i marcatori e conserva la riga originale.
             String trimmed = rawLine.trim();
 
+            // Dopo COPY, raccoglie i dati fino al marcatore di fine blocco.
             if (inCopyBlock) {
                 if ("\\.".equals(trimmed)) {
-                    // Fine blocco COPY: esegui tramite CopyManager
+                    // Invia al driver PostgreSQL il comando COPY e i dati raccolti.
                     try {
                         conn.unwrap(PGConnection.class)
                                 .getCopyAPI()
@@ -269,6 +273,8 @@ public class ServerMain implements DBService {
                     } catch (Exception e) {
                         System.err.println("[COPY] Errore: " + e.getMessage());
                     }
+
+                    // Svuota i dati del blocco appena elaborato e riprende la lettura del SQL.
                     inCopyBlock = false;
                     copyData.setLength(0);
                     copyStatement = null;
@@ -278,31 +284,34 @@ public class ServerMain implements DBService {
                 continue;
             }
 
-            // Salta i meta-comandi psql (righe che iniziano con '\')
+            // Salta i metacomandi riservati al client psql.
             if (trimmed.startsWith("\\")) {
                 continue;
             }
 
+            // Accumula anche le istruzioni SQL che occupano più righe.
             currentStatement.append(rawLine).append("\n");
+            if (!trimmed.endsWith(";")) {
+                continue;
+            }
 
-            if (trimmed.endsWith(";")) {
-                String sql = currentStatement.toString().trim();
-                if (!sql.isEmpty()) {
-                    if (sql.toUpperCase().contains("FROM STDIN")) {
-                        // Istruzione COPY ... FROM stdin: entra nel blocco dati
-                        copyStatement = sql.substring(0, sql.lastIndexOf(';')).trim();
-                        inCopyBlock = true;
-                    } else {
-                        try (Statement stmt = conn.createStatement()) {
-                            stmt.execute(sql);
-                        } catch (SQLException e) {
-                            System.err.println("[SQL] Errore: " + e.getMessage()
-                                    + " -> " + sql.substring(0, Math.min(80, sql.length())).replace('\n', ' '));
-                        }
+            String sql = currentStatement.toString().trim();
+            if (!sql.isEmpty()) {
+                if (sql.toUpperCase().contains("FROM STDIN")) {
+                    // Salva il comando senza il punto e virgola e passa alla lettura dei dati.
+                    copyStatement = sql.substring(0, sql.lastIndexOf(';')).trim();
+                    inCopyBlock = true;
+                } else {
+                    // Esegue l'istruzione SQL e chiude lo Statement al termine.
+                    try (Statement stmt = conn.createStatement()) {
+                        stmt.execute(sql);
+                    } catch (SQLException e) {
+                        System.err.println("[SQL] Errore: " + e.getMessage()
+                                + " -> " + sql.substring(0, Math.min(80, sql.length())).replace('\n', ' '));
                     }
                 }
-                currentStatement.setLength(0);
             }
+            currentStatement.setLength(0);
         }
     }
 
